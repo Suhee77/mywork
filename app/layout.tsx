@@ -17,6 +17,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// 서버와 클라이언트가 같은 값을 쓰도록 난수 대신 고정 계산식으로 눈송이를 만든다.
+const SNOWFLAKES = Array.from({ length: 24 }, (_, i) => ({
+  x: (i * 37) % 100,
+  size: 10 + ((i * 7) % 12),
+  duration: 9 + ((i * 5) % 9),
+  delay: (i * 3) % 14,
+  drift: ((i % 2 === 0 ? 1 : -1) * (20 + ((i * 11) % 60))),
+}));
+
 export const metadata: Metadata = {
   title: "우리집 냉장고 요리 추천",
   description:
@@ -30,11 +39,40 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
     >
       <body className="min-h-full flex flex-col">
+        <div className="snow" aria-hidden="true">
+          {SNOWFLAKES.map((flake, index) => (
+            <i
+              key={index}
+              style={
+                {
+                  "--x": `${flake.x}%`,
+                  "--s": `${flake.size}px`,
+                  "--d": `${flake.duration}s`,
+                  "--delay": `-${flake.delay}s`,
+                  "--drift": `${flake.drift}px`,
+                } as React.CSSProperties
+              }
+            >
+              ❄
+            </i>
+          ))}
+        </div>
+        <div className="garland" aria-hidden="true" />
         <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
-          <header>
-            <Link href="/" className="font-heading text-xl font-semibold tracking-tight">
+          <header className="flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="font-heading text-xl font-semibold tracking-tight text-xmas-red"
+            >
+              <span aria-hidden="true">🎄 </span>
               우리집 냉장고 요리 추천
             </Link>
+            <span
+              aria-hidden="true"
+              className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground"
+            >
+              🎁 Happy Holidays
+            </span>
           </header>
           <main className="flex flex-1 flex-col">{children}</main>
           <Separator />
