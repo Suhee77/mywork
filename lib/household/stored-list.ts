@@ -9,7 +9,6 @@ import type { FamilyMember } from "@/lib/family/members";
  * the device.
  */
 export type StoredList<T> = {
-  key: string;
   subscribe: (onChange: () => void) => () => void;
   /** null until the browser storage has been read. */
   getSnapshot: () => T[] | null;
@@ -37,7 +36,6 @@ export function createStoredList<T>(key: string): StoredList<T> {
   };
 
   return {
-    key,
     subscribe(onChange) {
       listeners.add(onChange);
       const onStorage = (event: StorageEvent) => {

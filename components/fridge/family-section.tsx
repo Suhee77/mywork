@@ -125,7 +125,9 @@ export function FamilySection({
 
   const add = () => {
     if (!ageBand || isFull) return;
-    onChange([...members, { id: crypto.randomUUID(), ageBand, sex }]);
+    // crypto.randomUUID needs a secure context, which a phone on the LAN lacks.
+    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    onChange([...members, { id, ageBand, sex }]);
     setAgeBand(null);
   };
 

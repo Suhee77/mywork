@@ -55,7 +55,7 @@ export function parseIngredientNames(
         .split(/[\d(]/)[0]
         .replace(AMOUNT_WORD, "")
         .trim();
-      if (name && name !== recipeName) names.push(name);
+      if (name && name !== recipeName && !names.includes(name)) names.push(name);
     }
   }
   return names;
