@@ -52,6 +52,32 @@ afterEach(() => {
   fetchMock.mockClear();
 });
 
+describe("기본 설정", () => {
+  test("저장된 값이 없는 첫 방문에는 기본 가족 구성원과 냉장고 재료가 채워져 있다", async () => {
+    render(<HomeScreen />);
+
+    const members = await screen.findByRole("list", { name: "가족 구성원 목록" });
+    expect(within(members).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(members).getByText("9–11세 여성")).toBeInTheDocument();
+    const fridge = screen.getByRole("list", { name: "냉장고 재료 목록" });
+    expect(within(fridge).getByText("달걀")).toBeInTheDocument();
+    expect(within(fridge).getByText("대파")).toBeInTheDocument();
+  });
+
+  test("기본값을 모두 지우면 다시 열어도 기본값이 되살아나지 않는다", async () => {
+    const user = userEvent.setup();
+    const first = render(<HomeScreen />);
+
+    await user.click(await screen.findByRole("button", { name: "달걀 지우기" }));
+    await user.click(screen.getByRole("button", { name: "대파 지우기" }));
+    first.unmount();
+
+    render(<HomeScreen />);
+    await screen.findByRole("heading", { name: "냉장고 재료" });
+    expect(screen.queryByRole("button", { name: "달걀 지우기" })).not.toBeInTheDocument();
+  });
+});
+
 describe("가족 구성원", () => {
   test("구성원이 한 명도 없으면 레시피 목록 대신 구성원을 먼저 등록하라는 안내가 보인다", async () => {
     seed([], ["두부"]);
@@ -67,6 +93,7 @@ describe("가족 구성원", () => {
 
   test("연령 구간과 성별을 골라 구성원을 추가하면 '75세 이상 여성'처럼 표시된다", async () => {
     const user = userEvent.setup();
+    seed([], []);
     render(<HomeScreen />);
 
     await user.click(await screen.findByRole("combobox", { name: "연령 구간" }));

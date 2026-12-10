@@ -16,18 +16,26 @@ export type StoredList<T> = {
   set: (next: T[]) => void;
 };
 
-export function createStoredList<T>(key: string): StoredList<T> {
+export function createStoredList<T>(
+  key: string,
+  /** Used only while nothing has been saved yet; an emptied list stays empty. */
+  defaults: readonly T[] = []
+): StoredList<T> {
   const listeners = new Set<() => void>();
   let cachedRaw: string | null | undefined;
-  let cachedValue: T[] = [];
+  let cachedValue: T[] = [...defaults];
 
   const read = (): T[] => {
     const raw = window.localStorage.getItem(key);
     if (raw !== cachedRaw) {
       cachedRaw = raw;
       try {
-        const parsed: unknown = raw ? JSON.parse(raw) : [];
-        cachedValue = Array.isArray(parsed) ? (parsed as T[]) : [];
+        if (raw === null) {
+          cachedValue = [...defaults];
+        } else {
+          const parsed: unknown = JSON.parse(raw);
+          cachedValue = Array.isArray(parsed) ? (parsed as T[]) : [];
+        }
       } catch {
         cachedValue = [];
       }
@@ -68,9 +76,19 @@ export function useStoredList<T>(
   return [value, set];
 }
 
-export const familyMembersStore =
-  createStoredList<FamilyMember>("fridge-recipe:family-members");
+const DEFAULT_FAMILY_MEMBERS: FamilyMember[] = [
+  { id: "default-1", ageBand: "9-11", sex: "female" },
+  { id: "default-2", ageBand: "30-49", sex: "female" },
+  { id: "default-3", ageBand: "50-64", sex: "male" },
+  { id: "default-4", ageBand: "15-18", sex: "male" },
+];
+
+export const familyMembersStore = createStoredList<FamilyMember>(
+  "fridge-recipe:family-members",
+  DEFAULT_FAMILY_MEMBERS
+);
 
 export const fridgeIngredientsStore = createStoredList<string>(
-  "fridge-recipe:fridge-ingredients"
+  "fridge-recipe:fridge-ingredients",
+  ["달걀", "대파"]
 );
